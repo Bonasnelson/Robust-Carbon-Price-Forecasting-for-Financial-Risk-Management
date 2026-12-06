@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from src.evaluation.dm_test import dm_test, holm
+from src.evaluation.dm_test import dm_diff, dm_test, holm
 from src.evaluation.metrics import directional, mae, mase, point_metrics, r2_oos, rmse
 
 
@@ -61,3 +61,10 @@ def test_holm_adjustment():
     assert adj["a"] == pytest.approx(0.03)
     assert adj["c"] == pytest.approx(0.06)
     assert adj["b"] == pytest.approx(0.06)  # monotone: max(0.06, 0.04)
+
+
+def test_dm_diff_matches_dm_test_on_squared_errors():
+    g = np.random.default_rng(3)
+    e1, e2 = g.normal(size=300), 1.1 * g.normal(size=300)
+    for h in (1, 5):
+        assert dm_diff(e1 ** 2 - e2 ** 2, h) == dm_test(e1, e2, h=h)

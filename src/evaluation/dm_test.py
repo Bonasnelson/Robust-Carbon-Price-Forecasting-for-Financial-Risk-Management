@@ -26,6 +26,12 @@ def dm_test(e1, e2, h: int = 1, loss: str = "se") -> dict:
         d = np.abs(e1) - np.abs(e2)
     else:
         raise ValueError(loss)
+    return dm_diff(d, h)
+
+
+def dm_diff(d, h: int = 1) -> dict:
+    """DM-HLN test on a given per-origin loss differential d_t = L1_t - L2_t (any loss, e.g. pinball)."""
+    d = np.asarray(d, float)
     n = len(d)
     gam = [_autocov(d, k) for k in range(h)]
     lrv = gam[0] + 2 * sum(gam[1:])
