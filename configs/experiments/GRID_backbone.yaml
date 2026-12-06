@@ -1,0 +1,315 @@
+exp_id: GRID_backbone
+_note: "Pre-registered backbone grid (08_experiment_plan.md \xA75.1): E1 standard-GRU,\
+  \ S-long, selection seeds 0-1"
+horizons:
+- 1
+- 5
+seeds:
+- 0
+- 1
+samples:
+  S-long:
+    start: '2014-01-01'
+    use_ttf: false
+base:
+  window: 20
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 300
+  patience: 20
+  val_frac: 0.15
+  clip: 1.0
+  fusion: none
+arms:
+  L10_H16_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  L10_H16_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 16
+    dropout: 0.1
+    lr: 0.0003
+  L10_H16_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 16
+    dropout: 0.3
+    lr: 0.001
+  L10_H16_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 16
+    dropout: 0.3
+    lr: 0.0003
+  L10_H32_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 32
+    dropout: 0.1
+    lr: 0.001
+  L10_H32_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 32
+    dropout: 0.1
+    lr: 0.0003
+  L10_H32_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 32
+    dropout: 0.3
+    lr: 0.001
+  L10_H32_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 32
+    dropout: 0.3
+    lr: 0.0003
+  L10_H64_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 64
+    dropout: 0.1
+    lr: 0.001
+  L10_H64_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 64
+    dropout: 0.1
+    lr: 0.0003
+  L10_H64_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 64
+    dropout: 0.3
+    lr: 0.001
+  L10_H64_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 10
+    hidden: 64
+    dropout: 0.3
+    lr: 0.0003
+  L20_H16_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  L20_H16_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 16
+    dropout: 0.1
+    lr: 0.0003
+  L20_H16_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 16
+    dropout: 0.3
+    lr: 0.001
+  L20_H16_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 16
+    dropout: 0.3
+    lr: 0.0003
+  L20_H32_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 32
+    dropout: 0.1
+    lr: 0.001
+  L20_H32_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 32
+    dropout: 0.1
+    lr: 0.0003
+  L20_H32_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 32
+    dropout: 0.3
+    lr: 0.001
+  L20_H32_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 32
+    dropout: 0.3
+    lr: 0.0003
+  L20_H64_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 64
+    dropout: 0.1
+    lr: 0.001
+  L20_H64_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 64
+    dropout: 0.1
+    lr: 0.0003
+  L20_H64_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 64
+    dropout: 0.3
+    lr: 0.001
+  L20_H64_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 20
+    hidden: 64
+    dropout: 0.3
+    lr: 0.0003
+  L40_H16_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  L40_H16_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 16
+    dropout: 0.1
+    lr: 0.0003
+  L40_H16_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 16
+    dropout: 0.3
+    lr: 0.001
+  L40_H16_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 16
+    dropout: 0.3
+    lr: 0.0003
+  L40_H32_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 32
+    dropout: 0.1
+    lr: 0.001
+  L40_H32_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 32
+    dropout: 0.1
+    lr: 0.0003
+  L40_H32_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 32
+    dropout: 0.3
+    lr: 0.001
+  L40_H32_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 32
+    dropout: 0.3
+    lr: 0.0003
+  L40_H64_d0.1_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 64
+    dropout: 0.1
+    lr: 0.001
+  L40_H64_d0.1_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 64
+    dropout: 0.1
+    lr: 0.0003
+  L40_H64_d0.3_lr0.001:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 64
+    dropout: 0.3
+    lr: 0.001
+  L40_H64_d0.3_lr0.0003:
+    cell: gru
+    scaling: standard
+    norm: standard
+    window: 40
+    hidden: 64
+    dropout: 0.3
+    lr: 0.0003
