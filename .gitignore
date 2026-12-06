@@ -10,3 +10,6 @@ checkpoints/**
 !checkpoints/.gitkeep
 experiments/runs/**/preds.parquet
 .env
+
+# Per-run logs stay local (traceable via experiments/<exp>_summary.json, which records each run path)
+experiments/runs/
