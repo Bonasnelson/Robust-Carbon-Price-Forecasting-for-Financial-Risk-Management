@@ -93,6 +93,12 @@ def daily_eua_price(auctions: pd.DataFrame) -> pd.DataFrame:
         & (auctions["price"] > 0)
     ].copy()
     a["pv"] = a["price"] * a["volume"]
+    # Auction platform from the last token of the auction name (checked 2026-12-06):
+    # EU / CAP2-EU / (TCAP) = EU common platform, DE = Germany, PL / CAP2-PL = Poland, NIR = N. Ireland.
+    tok = a["auction_name"].astype(str).str.split().str[-1].str.upper()
+    a["plat_de"] = (tok == "DE").astype(float)
+    a["plat_pl"] = tok.str.contains("PL").astype(float)
+    a["plat_eu"] = (tok.str.contains("EU") | tok.str.contains("TCAP")).astype(float)
     g = a.groupby("date")
     daily = pd.DataFrame(
         {
@@ -103,6 +109,9 @@ def daily_eua_price(auctions: pd.DataFrame) -> pd.DataFrame:
                 include_groups=False,
             ),
             "n_auctions": g.size(),
+            "plat_de": g["plat_de"].max(),
+            "plat_pl": g["plat_pl"].max(),
+            "plat_eu": g["plat_eu"].max(),
         }
     )
     daily.index.name = "date"

@@ -1,0 +1,63 @@
+{
+ "pooled": {
+  "n": 833,
+  "rmse": 0.07253082481177078,
+  "mae": 0.052280714884094484,
+  "mase": 1.0220969271660572,
+  "r2_oos": 0.0,
+  "dir_acc": NaN,
+  "up_precision": NaN,
+  "up_recall": NaN,
+  "dir_coverage": 0.0
+ },
+ "folds": {
+  "2019": {
+   "n": 203,
+   "rmse": 0.06200930653872436,
+   "mae": 0.04833395335001291,
+   "mase": 0.940557725358541,
+   "r2_oos": 0.0,
+   "dir_acc": NaN,
+   "up_precision": NaN,
+   "up_recall": NaN,
+   "dir_coverage": 0.0,
+   "smape_price": 4.830002842025096
+  },
+  "2020": {
+   "n": 204,
+   "rmse": 0.08408873657922357,
+   "mae": 0.05786083042451814,
+   "mase": 1.1378029336356927,
+   "r2_oos": 0.0,
+   "dir_acc": NaN,
+   "up_precision": NaN,
+   "up_recall": NaN,
+   "dir_coverage": 0.0,
+   "smape_price": 5.772625317216811
+  },
+  "2021": {
+   "n": 218,
+   "rmse": 0.05389022619931067,
+   "mae": 0.04314311912190177,
+   "mase": 0.8312301839553441,
+   "r2_oos": 0.0,
+   "dir_acc": NaN,
+   "up_precision": NaN,
+   "up_recall": NaN,
+   "dir_coverage": 0.0,
+   "smape_price": 4.31223177396858
+  },
+  "2022": {
+   "n": 208,
+   "rmse": 0.08565474737703185,
+   "mae": 0.060236699967412474,
+   "mase": 1.18823818998844,
+   "r2_oos": 0.0,
+   "dir_acc": NaN,
+   "up_precision": NaN,
+   "up_recall": NaN,
+   "dir_coverage": 0.0,
+   "smape_price": 6.0119491645689465
+  }
+ }
+}

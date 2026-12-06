@@ -1,0 +1,11 @@
+# E0 — statistical and feature baselines on the development folds (no test-period data).
+exp_id: E0
+panel: data/processed/panel.parquet
+horizons: [1, 5]
+max_gap_days: 7
+test_years: [2019, 2020, 2021, 2022]      # walk-forward development folds (D-008)
+samples:
+  S-long: {start: "2014-01-01", use_ttf: false}   # D-013 (revised in 05_eda.md)
+  S-full: {start: "2017-11-01", use_ttf: true}
+models: [random_walk, hist_mean, ar, ses, garch_t, ridge, lightgbm]
+seed: 0

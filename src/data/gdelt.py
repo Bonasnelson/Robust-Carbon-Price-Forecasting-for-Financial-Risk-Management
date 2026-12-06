@@ -111,8 +111,14 @@ def main() -> None:
     p.add_argument("--end", default=date.today().isoformat())
     p.add_argument("--out", default="data/raw/gdelt")
     p.add_argument("--interval", type=float, default=12.0)
+    p.add_argument("--max-backoff", type=float, default=600.0, help="cap on the wait after a 429 (s)")
+    p.add_argument("--delay-hours", type=float, default=0.0, help="wait before the first request (lets an IP block expire)")
     a = p.parse_args()
-    collect(date.fromisoformat(a.start), date.fromisoformat(a.end), Path(a.out), Client(a.interval))
+    if a.delay_hours > 0:
+        print(f"waiting {a.delay_hours} h before the first request", flush=True)
+        time.sleep(a.delay_hours * 3600)
+    collect(date.fromisoformat(a.start), date.fromisoformat(a.end), Path(a.out),
+            Client(a.interval, a.max_backoff))
 
 
 if __name__ == "__main__":
