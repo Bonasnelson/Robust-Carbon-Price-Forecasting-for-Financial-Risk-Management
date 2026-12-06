@@ -22,6 +22,7 @@ from src.evaluation.dm_test import dm_test
 from src.evaluation.metrics import point_metrics
 from src.preprocessing.features import feature_columns, make_dataset
 from src.preprocessing.splits import walk_forward
+from src.training.protocol import assert_dev_only
 from src.training.runlog import save_run
 
 
@@ -52,6 +53,7 @@ def main() -> None:
                 t0 = time.perf_counter()
                 rows, fold_metrics = [], {}
                 for f in folds:
+                    assert_dev_only(d.index[f.train_idx], "train"); assert_dev_only(d.index[f.test_idx], "eval")
                     mu, sig = predict(model, d, f.train_idx, f.test_idx, h, cols, cfg["seed"])
                     keep = valid[f.test_idx]
                     te = f.test_idx[keep]
