@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Large or licensed artifacts: tracked by hash in data/processed/manifest.json, not committed
+data/raw/**
+!data/raw/.gitkeep
+data/processed/*.parquet
+checkpoints/**
+!checkpoints/.gitkeep
+experiments/runs/**/preds.parquet
+.env
