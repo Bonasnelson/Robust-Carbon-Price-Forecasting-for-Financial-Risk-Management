@@ -188,7 +188,9 @@ def main():
             start_pos = int(np.searchsorted(d.index, pd.Timestamp(scfg["start"])))
             for h in horizons:
                 # base -> per-horizon tuned backbone (base_by_h, from the Phase 7 grid) -> arm overrides
-                cfg = {**cfg_all["base"], **cfg_all.get("base_by_h", {}).get(h, {}), **over}
+                arm_over = {k: v for k, v in over.items() if k != "by_h"}
+                cfg = {**cfg_all["base"], **cfg_all.get("base_by_h", {}).get(h, {}), **arm_over,
+                       **over.get("by_h", {}).get(h, {})}
                 if a.smoke:
                     cfg["max_epochs"] = 3
                 folds = walk_forward(d.index, years, h=h, sample_start=scfg["start"])

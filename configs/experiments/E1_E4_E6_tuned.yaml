@@ -1,0 +1,121 @@
+exp_id: E1_E4_E6_tuned
+_note: Main dev evaluation with the tuned backbone (D-029) and the tuned normalizer
+  multipliers (D-031); fresh seeds 10-14. LSTM arms reuse the GRU-selected EDAIN multipliers.
+horizons:
+- 1
+- 5
+seeds:
+- 10
+- 11
+- 12
+- 13
+- 14
+samples:
+  S-long:
+    start: '2014-01-01'
+    use_ttf: false
+  S-full:
+    start: '2017-11-01'
+    use_ttf: true
+base:
+  window: 20
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 300
+  patience: 20
+  val_frac: 0.15
+  clip: 1.0
+  fusion: none
+base_by_h:
+  1:
+    window: 20
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  5:
+    window: 40
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+arms:
+  E1_std_gru:
+    cell: gru
+    scaling: standard
+    norm: standard
+  E2_std_lstm:
+    cell: lstm
+    scaling: standard
+    norm: standard
+  E3_edain_g_gru:
+    cell: gru
+    scaling: scale_only
+    norm: edain_global
+    by_h: &id001
+      1:
+        norm_kw:
+          lr_mult:
+            outlier: 1000.0
+            shift: 0.1
+            scale: 0.1
+            power: 100.0
+      5:
+        norm_kw:
+          lr_mult:
+            outlier: 10.0
+            shift: 0.001
+            scale: 0.001
+            power: 1.0
+  E3_edain_l_gru:
+    cell: gru
+    scaling: scale_only
+    norm: edain_local
+    by_h: &id002
+      1:
+        norm_kw:
+          lr_mult:
+            outlier: 10.0
+            shift: 0.01
+            scale: 0.0001
+            power: 10.0
+      5:
+        norm_kw:
+          lr_mult:
+            outlier: 1.0
+            shift: 0.001
+            scale: 1.0e-05
+            power: 1.0
+  E4_edain_g_lstm:
+    cell: lstm
+    scaling: scale_only
+    norm: edain_global
+    by_h: *id001
+  E4_edain_l_lstm:
+    cell: lstm
+    scaling: scale_only
+    norm: edain_local
+    by_h: *id002
+  E6_rolling_gru:
+    cell: gru
+    scaling: rolling
+    norm: standard
+  E6_revin_gru:
+    cell: gru
+    scaling: scale_only
+    norm: revin
+  E6_dain_gru:
+    cell: gru
+    scaling: scale_only
+    norm: dain
+    norm_kw:
+      mean_lr_mult: 0.01
+      scale_lr_mult: 0.01
+      gate_lr_mult: 1.0
+  E6_edain_raw_gru:
+    cell: gru
+    scaling: none
+    norm: edain_global
+    by_h: *id001
