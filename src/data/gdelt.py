@@ -1,0 +1,118 @@
+"""Collect EU carbon-market news headlines from the GDELT DOC 2.0 API.
+
+Facts checked on 2026-12-05:
+  * Coverage starts 2017-01-01 (earlier start dates return "Invalid query start date").
+  * One query returns at most 250 articles.
+  * The rate limit is strict (HTTP 429). After bursts, even 1 request per 5-30 s is refused,
+    so we wait at least `min_interval` between requests and back off exponentially on 429.
+
+Fields kept: url, title, seendate (UTC crawl time), domain, language, sourcecountry.
+`seendate` is when GDELT first saw the article, which is never earlier than publication.
+This makes it a conservative timestamp for preventing leakage.
+
+Each window is cached as data/raw/gdelt/<start>_<end>.json, so the run can be resumed.
+A window that hits the 250 cap is split into single days.
+
+Usage:
+    python -m src.data.gdelt --start 2017-01-01 --end 2026-12-04
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import requests
+
+API = "https://api.gdeltproject.org/api/v2/doc/doc"
+CAP = 250
+QUERY = (
+    '("emissions trading system" OR "emissions trading scheme" OR "carbon allowance" '
+    'OR "carbon allowances" OR "carbon permits" OR "EU carbon price" OR "EU carbon market" '
+    'OR "market stability reserve" OR "carbon border adjustment" OR "EU ETS") sourcelang:english'
+)
+HEADERS = {"User-Agent": "Mozilla/5.0 (academic course project; carbon-price research)"}
+
+
+def _fmt(d: date, end: bool = False) -> str:
+    return d.strftime("%Y%m%d") + ("235959" if end else "000000")
+
+
+class Client:
+    def __init__(self, min_interval: float = 12.0, max_backoff: float = 600.0):
+        self.min_interval = min_interval
+        self.max_backoff = max_backoff
+        self._last = 0.0
+
+    def fetch(self, start: date, end: date) -> list[dict]:
+        params = dict(
+            query=QUERY, mode="artlist", format="json", maxrecords=CAP, sort="dateasc",
+            startdatetime=_fmt(start), enddatetime=_fmt(end, end=True),
+        )
+        backoff = 30.0
+        while True:
+            wait = self.min_interval - (time.time() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            self._last = time.time()
+            try:
+                r = requests.get(API, params=params, headers=HEADERS, timeout=120)
+            except requests.RequestException as e:
+                print(f"  network error {e!r}; retry in {backoff:.0f}s", flush=True)
+                time.sleep(backoff); backoff = min(backoff * 2, self.max_backoff); continue
+            if r.status_code == 429 or "limit requests" in r.text[:200]:
+                print(f"  429; backing off {backoff:.0f}s", flush=True)
+                time.sleep(backoff); backoff = min(backoff * 2, self.max_backoff); continue
+            r.raise_for_status()
+            txt = r.text.strip()
+            if not txt or txt == "{}":
+                return []
+            try:
+                return json.loads(txt).get("articles", [])
+            except json.JSONDecodeError:
+                raise RuntimeError(f"unexpected GDELT response: {txt[:200]}")
+
+
+def collect(start: date, end: date, out_dir: Path, client: Client, window_days: int = 7) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cur = start
+    while cur <= end:
+        w_end = min(cur + timedelta(days=window_days - 1), end)
+        _collect_window(cur, w_end, out_dir, client)
+        cur = w_end + timedelta(days=1)
+
+
+def _collect_window(s: date, e: date, out_dir: Path, client: Client) -> None:
+    path = out_dir / f"{s:%Y%m%d}_{e:%Y%m%d}.json"
+    if path.exists():
+        return
+    arts = client.fetch(s, e)
+    if len(arts) >= CAP and s < e:  # capped: split into single days
+        print(f"{s}..{e}: hit cap, splitting into days", flush=True)
+        d = s
+        while d <= e:
+            _collect_window(d, d, out_dir, client)
+            d += timedelta(days=1)
+        return
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"start": str(s), "end": str(e), "query": QUERY,
+                               "retrieved_utc": datetime.utcnow().isoformat(timespec="seconds"),
+                               "capped": len(arts) >= CAP, "articles": arts}), encoding="utf-8")
+    tmp.replace(path)
+    print(f"{s}..{e}: {len(arts)} articles", flush=True)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--start", default="2017-01-01")
+    p.add_argument("--end", default=date.today().isoformat())
+    p.add_argument("--out", default="data/raw/gdelt")
+    p.add_argument("--interval", type=float, default=12.0)
+    a = p.parse_args()
+    collect(date.fromisoformat(a.start), date.fromisoformat(a.end), Path(a.out), Client(a.interval))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,93 @@
+{
+ "data/raw/eex/eex_auctions_2012_2025.zip": {
+  "sha256": "c3ff6ffaaf348cbd17f61d4726fdbd45a7ead089a0006568a490dd63bb080231",
+  "bytes": 784392,
+  "source": "eex:primary-auction-archive-2012-2025",
+  "note": "EUA auction reports, archive zip",
+  "recorded_utc": "2026-12-06T04:43:02+00:00"
+ },
+ "data/raw/eex/emission-spot-primary-market-auction-report-2026-data.xlsx": {
+  "sha256": "81f9b80392b1fab66a6ff34d2ebcdb3579b2dde765e7119b0fa29d4e0dcdd0ca",
+  "bytes": 85325,
+  "source": "eex:primary-auction-2026",
+  "note": "EUA auction report, current year (downloaded 2026-12-05)",
+  "recorded_utc": "2026-12-06T04:43:02+00:00"
+ },
+ "data/raw/market/brent.csv": {
+  "sha256": "12964ef92e3d4db68b426f14e471b9f070d7a5791f2734ceef6c569a2837fd50",
+  "bytes": 329460,
+  "source": "yahoo:BZ=F",
+  "note": "Brent crude front-month future, USD/bbl",
+  "recorded_utc": "2026-12-06T04:42:49+00:00"
+ },
+ "data/raw/market/co2_etc.csv": {
+  "sha256": "c1dc8828c7d0a87f799c2ddb935051a48ec2118b07fc45a983ff43859224ee88",
+  "bytes": 104001,
+  "source": "yahoo:CO2.L",
+  "note": "WisdomTree Carbon ETC (tracks ICE EUA futures), USD, 2021-10 onward",
+  "recorded_utc": "2026-12-06T04:42:47+00:00"
+ },
+ "data/raw/market/coal.csv": {
+  "sha256": "009f70e3e19540f292134bc3f1ada7290ba921154dc3fc2a3f14d67055678301",
+  "bytes": 245026,
+  "source": "yahoo:MTF=F",
+  "note": "Rotterdam coal (API2) front-month future, USD/t; series ends 2025-12",
+  "recorded_utc": "2026-12-06T04:42:49+00:00"
+ },
+ "data/raw/market/ecb_dfr.csv": {
+  "sha256": "e2a40302b37e21ce3c7fe4b52fde84cf26b80a750848e7619e75865d9aec9ec8",
+  "bytes": 90873,
+  "source": "fred:ECBDFR",
+  "note": "ECB deposit facility rate, %",
+  "recorded_utc": "2026-12-06T04:42:53+00:00"
+ },
+ "data/raw/market/eurusd.csv": {
+  "sha256": "c9349d983c001b2e1361c77ad9408c0017c10f0994c4649cbd6f1ce1466e4c9a",
+  "bytes": 345881,
+  "source": "yahoo:EURUSD=X",
+  "note": "EUR/USD exchange rate",
+  "recorded_utc": "2026-12-06T04:42:50+00:00"
+ },
+ "data/raw/market/hh_gas.csv": {
+  "sha256": "1f4a687faf3a9b10df3d98e9d9127004b1941d0a7e169438c9c247fc0756df92",
+  "bytes": 346060,
+  "source": "yahoo:NG=F",
+  "note": "Henry Hub natural gas front-month future, USD/MMBtu",
+  "recorded_utc": "2026-12-06T04:42:48+00:00"
+ },
+ "data/raw/market/krbn.csv": {
+  "sha256": "e411795d9b22f1af8342c2d11b43fbc09f6eb7d34d07f6ad03497ab8c370b305",
+  "bytes": 140875,
+  "source": "yahoo:KRBN",
+  "note": "KraneShares Global Carbon ETF (EUA/UKA/CCA/RGGI basket), 2020-07 onward",
+  "recorded_utc": "2026-12-06T04:42:48+00:00"
+ },
+ "data/raw/market/stoxx50.csv": {
+  "sha256": "e1daa125793b095cd27baea906b862f72b2262776e4728f5e201faa2dc5ccff6",
+  "bytes": 322612,
+  "source": "yahoo:^STOXX50E",
+  "note": "Euro Stoxx 50 index",
+  "recorded_utc": "2026-12-06T04:42:50+00:00"
+ },
+ "data/raw/market/ttf_gas.csv": {
+  "sha256": "136154740ad28ea8fc4889e11525cc6a865c26ad3414bfaf638ff860f3e74e44",
+  "bytes": 196275,
+  "source": "yahoo:TTF=F",
+  "note": "Dutch TTF natural gas front-month future, EUR/MWh, 2017-10 onward",
+  "recorded_utc": "2026-12-06T04:42:48+00:00"
+ },
+ "data/raw/market/us10y.csv": {
+  "sha256": "6ca44f3fd8474787f4c06a365746a96dcacd612017f2a30be76909c73573ee32",
+  "bytes": 65186,
+  "source": "fred:DGS10",
+  "note": "US 10-year Treasury constant maturity yield, %",
+  "recorded_utc": "2026-12-06T04:42:52+00:00"
+ },
+ "data/raw/market/vix.csv": {
+  "sha256": "dd92009c5997222df240aba05b4f28e48bf3de37066f287c50bf8ecc5998e45d",
+  "bytes": 325546,
+  "source": "yahoo:^VIX",
+  "note": "CBOE VIX (VSTOXX not available on yfinance)",
+  "recorded_utc": "2026-12-06T04:42:51+00:00"
+ }
+}

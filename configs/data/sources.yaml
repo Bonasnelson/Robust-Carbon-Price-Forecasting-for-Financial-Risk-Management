@@ -1,0 +1,24 @@
+# Data sources. Coverage was checked on 2026-12-05; see reports/04_data_dictionary.md.
+raw_dir: data/raw
+start: "2012-01-01"
+
+eua:
+  primary: eex_auction          # EEX primary-market auction clearing price, T3PA contract, 2012-10 onward
+  eex_archive_url: https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/EUA_Emission_Spot_Primary_Market_Auction_Report/Archive_Reports/emission-spot-primary-market-auction-report-2012-2025-data.zip
+  eex_current_url: https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-{year}-data.xlsx
+
+drivers:
+  # Carbon proxies (robustness check on the test period only; too short to train on)
+  co2_etc:   {source: yahoo, ticker: CO2.L,     desc: "WisdomTree Carbon ETC (tracks ICE EUA futures), USD, 2021-10 onward"}
+  krbn:      {source: yahoo, ticker: KRBN,      desc: "KraneShares Global Carbon ETF (EUA/UKA/CCA/RGGI basket), 2020-07 onward"}
+  # Energy
+  ttf_gas:   {source: yahoo, ticker: TTF=F,     desc: "Dutch TTF natural gas front-month future, EUR/MWh, 2017-10 onward"}
+  hh_gas:    {source: yahoo, ticker: NG=F,      desc: "Henry Hub natural gas front-month future, USD/MMBtu"}
+  brent:     {source: yahoo, ticker: BZ=F,      desc: "Brent crude front-month future, USD/bbl"}
+  coal:      {source: yahoo, ticker: MTF=F,     desc: "Rotterdam coal (API2) front-month future, USD/t; series ends 2025-12"}
+  # Financial and macro
+  stoxx50:   {source: yahoo, ticker: ^STOXX50E, desc: "Euro Stoxx 50 index"}
+  eurusd:    {source: yahoo, ticker: EURUSD=X,  desc: "EUR/USD exchange rate"}
+  vix:       {source: yahoo, ticker: ^VIX,      desc: "CBOE VIX (VSTOXX not available on yfinance)"}
+  us10y:     {source: fred,  ticker: DGS10,     desc: "US 10-year Treasury constant maturity yield, %"}
+  ecb_dfr:   {source: fred,  ticker: ECBDFR,    desc: "ECB deposit facility rate, %"}
