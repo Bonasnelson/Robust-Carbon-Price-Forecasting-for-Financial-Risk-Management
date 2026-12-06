@@ -53,9 +53,13 @@ class RevIN(nn.Module):
     (decision D-019).
     """
 
-    def __init__(self, d: int, target_channel: int, h: int, eps: float = 1e-5, affine: bool = True):
+    def __init__(self, d: int, target_channel: int, h: int, eps: float = 1e-5, affine: bool = True,
+                 out_scale: float = 1.0):
         super().__init__()
         self.c, self.h, self.eps, self.affine = target_channel, h, eps, affine
+        # out_scale converts target-channel feature units into model target units
+        # (= feature scale of the return channel / sigma_y,train); it is set by the runner per fold
+        self.out_scale = out_scale
         self.gamma = nn.Parameter(torch.ones(d))
         self.beta = nn.Parameter(torch.zeros(d))
 
@@ -74,7 +78,7 @@ class RevIN(nn.Module):
         mu_c, sd_c = mu[:, 0, self.c:self.c + 1], sd[:, 0, self.c:self.c + 1]  # (B,1)
         if self.affine:
             y_hat = (y_hat - self.beta[self.c]) / (self.gamma[self.c] + self.eps)
-        return y_hat * sd_c * math.sqrt(self.h) + mu_c * self.h
+        return (y_hat * sd_c * math.sqrt(self.h) + mu_c * self.h) * self.out_scale
 
     def param_groups(self, base_lr):
         return [{"params": [self.gamma, self.beta], "lr": base_lr}]
@@ -224,7 +228,7 @@ def build_normalizer(kind: str, d: int, target_channel: int = 0, h: int = 1, **k
     if kind in ("standard", "rolling", "none"):
         return Identity()  # standard and rolling z-scores are applied in preprocessing (src/preprocessing/scaling.py)
     if kind == "revin":
-        return RevIN(d, target_channel, h)
+        return RevIN(d, target_channel, h, **kw)
     if kind == "dain":
         return DAIN(d, **kw)
     if kind == "edain_global":

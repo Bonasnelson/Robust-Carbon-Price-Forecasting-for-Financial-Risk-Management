@@ -1,0 +1,33 @@
+# Numerical-only neural experiments (RQ1, RQ2), development folds.
+# The backbone settings below are the DEFAULT backbone (08_experiment_plan.md §5); the tuned backbone
+# replaces `base` after the Phase 7 grid. That change is logged in the decision log.
+exp_id: E1_E4_E6
+horizons: [1, 5]
+seeds: [10, 11, 12, 13, 14]          # evaluation seeds (selection grids use 0-1)
+samples:
+  S-long: {start: "2014-01-01", use_ttf: false}
+  S-full: {start: "2017-11-01", use_ttf: true}
+base:
+  window: 20
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 300
+  patience: 20
+  val_frac: 0.15
+  clip: 1.0
+  fusion: none
+arms:
+  E1_std_gru:       {cell: gru,  scaling: standard,   norm: standard}
+  E2_std_lstm:      {cell: lstm, scaling: standard,   norm: standard}
+  E3_edain_g_gru:   {cell: gru,  scaling: scale_only, norm: edain_global}
+  E3_edain_l_gru:   {cell: gru,  scaling: scale_only, norm: edain_local}
+  E4_edain_g_lstm:  {cell: lstm, scaling: scale_only, norm: edain_global}
+  E4_edain_l_lstm:  {cell: lstm, scaling: scale_only, norm: edain_local}
+  E6_rolling_gru:   {cell: gru,  scaling: rolling,    norm: standard}
+  E6_revin_gru:     {cell: gru,  scaling: scale_only, norm: revin}
+  E6_dain_gru:      {cell: gru,  scaling: scale_only, norm: dain}
+  E6_edain_raw_gru: {cell: gru,  scaling: none,       norm: edain_global}
