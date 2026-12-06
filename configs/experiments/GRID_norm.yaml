@@ -1,0 +1,134 @@
+exp_id: GRID_norm
+_note: "Component mini-grid (08 \xA75.2): EDAIN LR multipliers (paper, x10, x0.1,\
+  \ ones) and DAIN (ref, ones); tuned GRU backbone; S-long; seeds 0-1"
+horizons:
+- 1
+- 5
+seeds:
+- 0
+- 1
+samples:
+  S-long:
+    start: '2014-01-01'
+    use_ttf: false
+base:
+  window: 20
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 300
+  patience: 20
+  val_frac: 0.15
+  clip: 1.0
+  fusion: none
+base_by_h:
+  1:
+    window: 20
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  5:
+    window: 40
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+arms:
+  edain_global_paper:
+    cell: gru
+    scaling: scale_only
+    norm: edain_global
+    norm_kw:
+      lr_mult:
+        outlier: 100.0
+        shift: 0.01
+        scale: 0.01
+        power: 10.0
+  edain_local_paper:
+    cell: gru
+    scaling: scale_only
+    norm: edain_local
+    norm_kw:
+      lr_mult:
+        outlier: 10.0
+        shift: 0.01
+        scale: 0.0001
+        power: 10.0
+  edain_global_x10:
+    cell: gru
+    scaling: scale_only
+    norm: edain_global
+    norm_kw:
+      lr_mult:
+        outlier: 1000.0
+        shift: 0.1
+        scale: 0.1
+        power: 100.0
+  edain_local_x10:
+    cell: gru
+    scaling: scale_only
+    norm: edain_local
+    norm_kw:
+      lr_mult:
+        outlier: 100.0
+        shift: 0.1
+        scale: 0.001
+        power: 100.0
+  edain_global_x0.1:
+    cell: gru
+    scaling: scale_only
+    norm: edain_global
+    norm_kw:
+      lr_mult:
+        outlier: 10.0
+        shift: 0.001
+        scale: 0.001
+        power: 1.0
+  edain_local_x0.1:
+    cell: gru
+    scaling: scale_only
+    norm: edain_local
+    norm_kw:
+      lr_mult:
+        outlier: 1.0
+        shift: 0.001
+        scale: 1.0e-05
+        power: 1.0
+  edain_global_ones:
+    cell: gru
+    scaling: scale_only
+    norm: edain_global
+    norm_kw:
+      lr_mult:
+        outlier: 1.0
+        shift: 1.0
+        scale: 1.0
+        power: 1.0
+  edain_local_ones:
+    cell: gru
+    scaling: scale_only
+    norm: edain_local
+    norm_kw:
+      lr_mult:
+        outlier: 1.0
+        shift: 1.0
+        scale: 1.0
+        power: 1.0
+  dain_ref:
+    cell: gru
+    scaling: scale_only
+    norm: dain
+    norm_kw:
+      mean_lr_mult: 0.01
+      scale_lr_mult: 0.01
+      gate_lr_mult: 1.0
+  dain_ones:
+    cell: gru
+    scaling: scale_only
+    norm: dain
+    norm_kw:
+      mean_lr_mult: 1.0
+      scale_lr_mult: 1.0
+      gate_lr_mult: 1.0

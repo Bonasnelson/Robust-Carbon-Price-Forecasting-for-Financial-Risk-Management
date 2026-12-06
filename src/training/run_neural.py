@@ -180,16 +180,17 @@ def main():
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else []
 
     for arm, over in arms.items():
-        cfg = {**cfg_all["base"], **over}
-        if a.smoke:
-            cfg["max_epochs"] = 3
         for sname, scfg in samples.items():
-            if cfg.get("fusion", "none") != "none" or cfg.get("model") == "text_only":
+            if over.get("fusion", cfg_all["base"].get("fusion", "none")) != "none" or over.get("model") == "text_only":
                 if not NEWS_DAILY.exists():
                     print(f"SKIP {arm} {sname}: {NEWS_DAILY} not built yet"); continue
             cols = feature_columns(d, use_ttf=scfg["use_ttf"])
             start_pos = int(np.searchsorted(d.index, pd.Timestamp(scfg["start"])))
             for h in horizons:
+                # base -> per-horizon tuned backbone (base_by_h, from the Phase 7 grid) -> arm overrides
+                cfg = {**cfg_all["base"], **cfg_all.get("base_by_h", {}).get(h, {}), **over}
+                if a.smoke:
+                    cfg["max_epochs"] = 3
                 folds = walk_forward(d.index, years, h=h, sample_start=scfg["start"])
                 t_run = time.perf_counter()
                 per_seed, infos = {}, []

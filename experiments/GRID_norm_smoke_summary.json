@@ -1,0 +1,28 @@
+[
+ {
+  "arm": "dain_ref",
+  "sample": "S-long",
+  "h": 5,
+  "n_seeds": 1,
+  "ens_pinball": 0.01773320379267854,
+  "ens_crps_q": 0.03546640758535708,
+  "ens_cov_90": 0.8221153846153846,
+  "ens_pt_rmse": 0.09633702734884335,
+  "ens_pt_mae": 0.07113254308292008,
+  "ens_pt_mase": 1.403171227637795,
+  "ens_pt_r2_oos": -0.2649798434759594,
+  "ens_pt_dir_acc": 0.5480769230769231,
+  "ens_var1_rate": 0.047619047619047616,
+  "ens_var5_rate": 0.14285714285714285,
+  "ens_var1_p_cc": 0.18743719147443555,
+  "ens_var5_p_cc": 0.033130656063592216,
+  "seed_pinball_sd": 0.0,
+  "seed_pt_rmse_sd": 0.0,
+  "fold_pinball": {
+   "2022": 0.01773320379267854
+  },
+  "wall_seconds": 2.8,
+  "mean_epochs": 3.0,
+  "run": "experiments/runs/GRID_norm_smoke/dain_ref__S-long_h5"
+ }
+]
