@@ -28,10 +28,11 @@ import requests
 
 API = "https://api.gdeltproject.org/api/v2/doc/doc"
 CAP = 250
+# GDELT rejects long queries ("too short or too long"); the 10-phrase version failed on 2026-12-05.
+# Phrases are merged: "emissions trading" covers both "...system" and "...scheme".
 QUERY = (
-    '("emissions trading system" OR "emissions trading scheme" OR "carbon allowance" '
-    'OR "carbon allowances" OR "carbon permits" OR "EU carbon price" OR "EU carbon market" '
-    'OR "market stability reserve" OR "carbon border adjustment" OR "EU ETS") sourcelang:english'
+    '("emissions trading" OR "EU ETS" OR "carbon price" OR "carbon market" '
+    'OR "carbon allowances" OR "market stability reserve") sourcelang:english'
 )
 HEADERS = {"User-Agent": "Mozilla/5.0 (academic course project; carbon-price research)"}
 
