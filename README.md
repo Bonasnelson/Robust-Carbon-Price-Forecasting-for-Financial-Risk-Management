@@ -10,7 +10,7 @@ COMP5116F course project. It tests whether EDAIN adaptive normalization, recurre
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu126
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env   # then add your GUARDIAN_API_KEY
+# no API keys needed: news comes from GDELT (keyless), prices from EEX/Yahoo/FRED
 ```
 
 ## Layout
