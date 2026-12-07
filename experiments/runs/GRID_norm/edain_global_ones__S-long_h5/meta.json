@@ -1,0 +1,9 @@
+{
+ "exp_id": "GRID_norm",
+ "run_name": "edain_global_ones__S-long_h5",
+ "finished_utc": "2026-12-06T07:35:13+00:00",
+ "data_manifest_sha256": "db7332e9afab48fbe171e0d347967b073af13daf7dda7bfc7bf1bd0da33ef63c",
+ "git_commit": "8d36defb1adafb87e462b50202b54bcd42ad25be",
+ "git_dirty_src_or_configs": false,
+ "wall_seconds": 41.4
+}

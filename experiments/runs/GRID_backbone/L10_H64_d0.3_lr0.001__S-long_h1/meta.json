@@ -1,0 +1,9 @@
+{
+ "exp_id": "GRID_backbone",
+ "run_name": "L10_H64_d0.3_lr0.001__S-long_h1",
+ "finished_utc": "2026-12-06T07:06:55+00:00",
+ "data_manifest_sha256": "db7332e9afab48fbe171e0d347967b073af13daf7dda7bfc7bf1bd0da33ef63c",
+ "git_commit": "ed821614e08c8162b94c2e8d9da029a173719b5d",
+ "git_dirty_src_or_configs": false,
+ "wall_seconds": 16.7
+}

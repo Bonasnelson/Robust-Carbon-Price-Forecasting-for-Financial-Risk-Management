@@ -1,0 +1,51 @@
+{
+ "exp_id": "E0",
+ "panel": "data/processed/panel.parquet",
+ "horizons": [
+  1,
+  5
+ ],
+ "max_gap_days": 7,
+ "test_years": [
+  2019,
+  2020,
+  2021,
+  2022
+ ],
+ "samples": {
+  "S-long": {
+   "start": "2014-01-01",
+   "use_ttf": false
+  },
+  "S-full": {
+   "start": "2017-11-01",
+   "use_ttf": true
+  }
+ },
+ "models": [
+  "random_walk",
+  "hist_mean",
+  "ar",
+  "ses",
+  "garch_t",
+  "ridge",
+  "lightgbm"
+ ],
+ "seed": 0,
+ "sample": "S-long",
+ "h": 5,
+ "model": "lgbm_q",
+ "taus": [
+  0.01,
+  0.05,
+  0.25,
+  0.5,
+  0.75,
+  0.95,
+  0.99
+ ],
+ "aci": {
+  "gamma": 0.005,
+  "window": 250
+ }
+}

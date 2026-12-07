@@ -1,0 +1,9 @@
+{
+ "exp_id": "E0q",
+ "run_name": "S-full_h1_lgbm_q",
+ "finished_utc": "2026-12-06T06:35:30+00:00",
+ "data_manifest_sha256": "db7332e9afab48fbe171e0d347967b073af13daf7dda7bfc7bf1bd0da33ef63c",
+ "git_commit": "4ba1c3cae6ec8f0c7bbedea379ee4a587b4377fa",
+ "git_dirty_src_or_configs": true,
+ "wall_seconds": 18.28
+}

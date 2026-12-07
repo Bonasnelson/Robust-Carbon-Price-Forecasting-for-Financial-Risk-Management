@@ -1,0 +1,80 @@
+{
+ "exp_id": "E0",
+ "panel": "data/processed/panel.parquet",
+ "horizons": [
+  1,
+  5
+ ],
+ "max_gap_days": 7,
+ "test_years": [
+  2019,
+  2020,
+  2021,
+  2022
+ ],
+ "samples": {
+  "S-long": {
+   "start": "2014-01-01",
+   "use_ttf": false
+  },
+  "S-full": {
+   "start": "2017-11-01",
+   "use_ttf": true
+  }
+ },
+ "models": [
+  "random_walk",
+  "hist_mean",
+  "ar",
+  "ses",
+  "garch_t",
+  "ridge",
+  "lightgbm"
+ ],
+ "seed": 0,
+ "sample": "S-long",
+ "h": 5,
+ "model": "hist_mean",
+ "features": [
+  "ret_lag0",
+  "ret_lag1",
+  "ret_lag2",
+  "ret_lag3",
+  "ret_lag4",
+  "ret_5",
+  "ret_20",
+  "rv_5",
+  "rv_20",
+  "rv_60",
+  "log_cover",
+  "log_auction_vol",
+  "log_gap",
+  "plat_de",
+  "plat_pl",
+  "plat_eu",
+  "next_plat_de",
+  "next_plat_pl",
+  "next_gap_days",
+  "dow_mon",
+  "dow_tue",
+  "dow_wed",
+  "dow_thu",
+  "dow_fri",
+  "hh_gas_chg",
+  "hh_gas_chg5",
+  "brent_chg",
+  "brent_chg5",
+  "coal_chg",
+  "coal_chg5",
+  "stoxx50_chg",
+  "stoxx50_chg5",
+  "eurusd_chg",
+  "eurusd_chg5",
+  "vix_chg",
+  "vix_chg5",
+  "us10y_chg",
+  "us10y_chg5",
+  "ecb_dfr_chg",
+  "ecb_dfr_chg5"
+ ]
+}
