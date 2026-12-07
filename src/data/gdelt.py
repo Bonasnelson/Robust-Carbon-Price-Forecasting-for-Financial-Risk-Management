@@ -11,7 +11,12 @@ Fields kept: url, title, seendate (UTC crawl time), domain, language, sourcecoun
 This makes it a conservative timestamp for preventing leakage.
 
 Each window is cached as data/raw/gdelt/<start>_<end>.json, so the run can be resumed.
-A window that hits the 250 cap is split into single days.
+A window that hits the 250 cap is bisected (halves, then quarters, ... down to single days), which
+needs far fewer requests than splitting straight into days. A single day that still hits the cap is
+kept and flagged `capped` (its headlines are a 250-article sample).
+
+The interval adapts to the rate limit: each 429 raises it by 1.5x (up to `max_backoff`), and every
+10 consecutive successes lower it by 10% (never below the starting interval).
 
 Usage:
     python -m src.data.gdelt --start 2017-01-01 --end 2026-12-04
@@ -21,7 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -43,16 +48,17 @@ def _fmt(d: date, end: bool = False) -> str:
 
 class Client:
     def __init__(self, min_interval: float = 12.0, max_backoff: float = 600.0):
-        self.min_interval = min_interval
+        self.base_interval = self.min_interval = min_interval
         self.max_backoff = max_backoff
         self._last = 0.0
+        self._ok = 0
 
     def fetch(self, start: date, end: date) -> list[dict]:
         params = dict(
             query=QUERY, mode="artlist", format="json", maxrecords=CAP, sort="dateasc",
             startdatetime=_fmt(start), enddatetime=_fmt(end, end=True),
         )
-        backoff = 30.0
+        backoff = max(30.0, self.min_interval)
         while True:
             wait = self.min_interval - (time.time() - self._last)
             if wait > 0:
@@ -64,9 +70,14 @@ class Client:
                 print(f"  network error {e!r}; retry in {backoff:.0f}s", flush=True)
                 time.sleep(backoff); backoff = min(backoff * 2, self.max_backoff); continue
             if r.status_code == 429 or "limit requests" in r.text[:200]:
-                print(f"  429; backing off {backoff:.0f}s", flush=True)
+                self.min_interval = min(self.min_interval * 1.5, self.max_backoff)
+                self._ok = 0
+                print(f"  429; backing off {backoff:.0f}s (interval now {self.min_interval:.0f}s)", flush=True)
                 time.sleep(backoff); backoff = min(backoff * 2, self.max_backoff); continue
             r.raise_for_status()
+            self._ok += 1
+            if self._ok % 10 == 0:
+                self.min_interval = max(self.base_interval, self.min_interval * 0.9)
             txt = r.text.strip()
             if not txt or txt == "{}":
                 return []
@@ -90,16 +101,15 @@ def _collect_window(s: date, e: date, out_dir: Path, client: Client) -> None:
     if path.exists():
         return
     arts = client.fetch(s, e)
-    if len(arts) >= CAP and s < e:  # capped: split into single days
-        print(f"{s}..{e}: hit cap, splitting into days", flush=True)
-        d = s
-        while d <= e:
-            _collect_window(d, d, out_dir, client)
-            d += timedelta(days=1)
+    if len(arts) >= CAP and s < e:  # capped: bisect
+        mid = s + timedelta(days=(e - s).days // 2)
+        print(f"{s}..{e}: hit cap, splitting into {s}..{mid} and {mid + timedelta(days=1)}..{e}", flush=True)
+        _collect_window(s, mid, out_dir, client)
+        _collect_window(mid + timedelta(days=1), e, out_dir, client)
         return
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"start": str(s), "end": str(e), "query": QUERY,
-                               "retrieved_utc": datetime.utcnow().isoformat(timespec="seconds"),
+                               "retrieved_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                                "capped": len(arts) >= CAP, "articles": arts}), encoding="utf-8")
     tmp.replace(path)
     print(f"{s}..{e}: {len(arts)} articles", flush=True)

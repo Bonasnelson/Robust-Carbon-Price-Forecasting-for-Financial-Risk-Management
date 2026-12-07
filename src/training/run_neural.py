@@ -42,23 +42,27 @@ def news_matrix(index: pd.DatetimeIndex, fit_rows: np.ndarray, n_pca: int, place
     """Daily news vectors aligned to `index`: scalar features z-scored on fit_rows, plus the PCA of the
     embedding fitted on fit_rows only. Returns (N (n, m) float32, has_news (n,) float32)."""
     nd = pd.read_parquet(NEWS_DAILY).reindex(index)
-    has = (nd["no_news"] == 0).to_numpy(dtype=np.float32)
-    has[np.isnan(nd["no_news"].to_numpy())] = 0.0  # days outside the news coverage
+    cov = nd["no_news"].notna().to_numpy()                       # inside the news coverage (D-035)
+    has = ((nd["no_news"] == 0).to_numpy() & cov).astype(np.float32)
     nd = nd.fillna(0.0)
     emb_cols = [c for c in nd.columns if c.startswith("emb_")]
     sc_cols = [c for c in nd.columns if not c.startswith("emb_") and c != "no_news"]
+    fit_c = fit_rows[cov[fit_rows]]
+    assert len(fit_c) > 50, "too few covered news rows in the training window for this fold"
     S = nd[sc_cols].to_numpy(np.float64)
-    mu, sd = S[fit_rows].mean(0), S[fit_rows].std(0) + 1e-8
+    mu, sd = S[fit_c].mean(0), S[fit_c].std(0) + 1e-8
     S = (S - mu) / sd
+    S[~cov] = 0.0                                                # outside coverage: neutral, not "quiet day"
     E = nd[emb_cols].to_numpy(np.float64)
     fit_e = fit_rows[has[fit_rows] > 0]
     pca = PCA(n_components=n_pca, random_state=0).fit(E[fit_e])
     P = pca.transform(E) * has[:, None]
     P = P / (P[fit_e].std(0) + 1e-8)
     N = np.c_[S, P, has].astype(np.float32)
-    if placebo == "shuffle":   # permute news rows across dates (the same permutation is applied to the mask)
-        perm = np.random.default_rng(1000 + seed).permutation(len(N))
-        N, has = N[perm], has[perm]
+    if placebo == "shuffle":   # permute news rows among covered dates (the mask moves with them)
+        ci = np.flatnonzero(cov)
+        perm = ci[np.random.default_rng(1000 + seed).permutation(len(ci))]
+        N[ci], has[ci] = N[perm], has[perm]
     elif placebo == "lag60":   # stale news: what happened 60 auction days earlier
         N, has = np.roll(N, 60, axis=0), np.roll(has, 60)
         N[:60], has[:60] = 0.0, 0.0

@@ -1,0 +1,96 @@
+exp_id: GRID_news
+_note: 'News mini-grid (08 §5.2): text window k in {5,10}, concat fusion, on the per-horizon
+  reference backbone (D-033). S-full, dev fold 2022 only (news coverage starts 2021,
+  D-035); seeds 0-1.'
+horizons:
+- 1
+- 5
+seeds:
+- 0
+- 1
+test_years:
+- 2022
+samples:
+  S-full:
+    start: '2017-11-01'
+    use_ttf: true
+base:
+  window: 20
+  hidden: 32
+  layers: 1
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 300
+  patience: 20
+  val_frac: 0.15
+  clip: 1.0
+  fusion: none
+  n_pca: 16
+base_by_h:
+  1:
+    window: 20
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+  5:
+    window: 40
+    hidden: 16
+    dropout: 0.1
+    lr: 0.001
+arms:
+  REF_nonews:
+    by_h:
+      1:
+        cell: lstm
+        scaling: scale_only
+        norm: edain_global
+        norm_kw: &id001
+          lr_mult:
+            outlier: 1000.0
+            shift: 0.1
+            scale: 0.1
+            power: 100.0
+      5:
+        cell: gru
+        scaling: none
+        norm: edain_global
+        norm_kw: &id002
+          lr_mult:
+            outlier: 10.0
+            shift: 0.001
+            scale: 0.001
+            power: 1.0
+  E5_concat_k5:
+    by_h:
+      1:
+        cell: lstm
+        scaling: scale_only
+        norm: edain_global
+        norm_kw: *id001
+        fusion: concat
+        text_window: 5
+      5:
+        cell: gru
+        scaling: none
+        norm: edain_global
+        norm_kw: *id002
+        fusion: concat
+        text_window: 5
+  E5_concat_k10:
+    by_h:
+      1:
+        cell: lstm
+        scaling: scale_only
+        norm: edain_global
+        norm_kw: *id001
+        fusion: concat
+        text_window: 10
+      5:
+        cell: gru
+        scaling: none
+        norm: edain_global
+        norm_kw: *id002
+        fusion: concat
+        text_window: 10

@@ -154,3 +154,28 @@ def test_event_tags():
     from src.nlp.news import event_tags
     t = event_tags(pd.Series(["Court rules on VAT fraud in carbon permits", "MSR reform tightens supply"]))
     assert t.loc[0, "ev_legal"] == 1.0 and t.loc[1, "ev_reform"] == 1.0 and t.loc[0, "ev_reform"] == 0.0
+
+
+def test_daily_news_marks_days_before_coverage_as_missing():
+    from src.nlp.news import daily_features
+    days, arts, enc = _fake_news()
+    out = daily_features(arts, enc, days, coverage_start=pd.Timestamp("2021-01-05"))
+    assert out.loc["2021-01-04"].isna().all()                     # outside coverage: NaN, not "no news"
+    assert out.loc["2021-01-05", "news_count"] == pytest.approx(np.log1p(1))
+
+
+def test_news_matrix_neutral_outside_coverage_and_shuffle_stays_inside(tmp_path, monkeypatch):
+    import src.training.run_neural as rn
+    g = np.random.default_rng(0)
+    idx = pd.bdate_range("2020-06-01", periods=400)
+    nd = pd.DataFrame({"news_count": g.random(400), "no_news": (g.random(400) < 0.3).astype(float),
+                       **{f"emb_{i}": g.normal(size=400) for i in range(8)}}, index=idx)
+    nd.iloc[:150] = np.nan                                        # first 150 days: no coverage
+    path = tmp_path / "nd.parquet"; nd.to_parquet(path)
+    monkeypatch.setattr(rn, "NEWS_DAILY", path)
+    fit = np.arange(0, 300)
+    N, has = rn.news_matrix(idx, fit, 4, "none", 0)
+    assert np.all(N[:150] == 0) and np.all(has[:150] == 0)
+    assert abs(N[150:300, 0].mean()) < 1e-6                       # z-scored on covered training rows only
+    Ns, hs = rn.news_matrix(idx, fit, 4, "shuffle", 0)
+    assert np.all(Ns[:150] == 0) and hs[150:].sum() == has[150:].sum()

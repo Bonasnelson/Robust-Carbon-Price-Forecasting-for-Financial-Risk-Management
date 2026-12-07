@@ -30,6 +30,9 @@ RAW = Path("data/raw/gdelt")
 ENC = Path("data/processed/news_encodings.parquet")
 DAILY = Path("data/processed/news_daily.parquet")
 EMB_DIM = 384
+# Headline coverage starts here (D-035): GDELT rate limits made 2017-2020 infeasible to collect.
+# Auction days before it are NaN in news_daily ("no coverage"), never "no news".
+NEWS_START = pd.Timestamp("2021-01-01")
 
 EVENT_RULES = {
     "ev_supply": r"\bauction|allowance supply|backload|free allocation|cap\b|surplus",
@@ -57,7 +60,7 @@ def norm_title(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip().lower()
 
 
-def load_articles(raw_dir: Path = RAW) -> pd.DataFrame:
+def load_articles(raw_dir: Path = RAW, start: pd.Timestamp | None = NEWS_START) -> pd.DataFrame:
     rows = []
     for f in sorted(glob.glob(str(raw_dir / "*.json"))):
         rows += json.loads(Path(f).read_text(encoding="utf-8")).get("articles", [])
@@ -65,6 +68,8 @@ def load_articles(raw_dir: Path = RAW) -> pd.DataFrame:
         return pd.DataFrame(columns=["url", "title", "seendate", "domain", "language", "sourcecountry", "key"])
     df = pd.DataFrame(rows)
     df["seendate"] = pd.to_datetime(df["seendate"], format="%Y%m%dT%H%M%SZ", utc=True)
+    if start is not None:
+        df = df[df["seendate"] >= start.tz_localize("UTC")]
     df = df[df["language"].fillna("English").str.lower().eq("english")]
     df["title"] = df["title"].astype(str).str.strip()
     df = df[df["title"].str.split().str.len() >= 4]
@@ -126,11 +131,18 @@ def _col(df, prefix, *names):
 
 
 def daily_features(arts: pd.DataFrame, enc: pd.DataFrame, auction_days: pd.DatetimeIndex,
-                   half_life: float = 5.0) -> pd.DataFrame:
-    """One row per auction day t, built from the articles with seendate (UTC date) in (t_prev, t]."""
+                   half_life: float = 5.0, coverage_start: pd.Timestamp | None = None) -> pd.DataFrame:
+    """One row per auction day t, built from the articles with seendate (UTC date) in (t_prev, t].
+    With coverage_start, auction days before it are all-NaN (outside the news coverage)."""
+    all_days = auction_days.sort_values()
+    if coverage_start is not None:
+        auction_days = all_days[all_days >= coverage_start]
     a = arts.reset_index(drop=True).copy()
     e = enc.reset_index(drop=True)
     a["day"] = a["seendate"].dt.tz_convert("UTC").dt.tz_localize(None).dt.normalize()
+    if coverage_start is not None:
+        keep0 = (a["day"] >= coverage_start).to_numpy()
+        a, e = a[keep0].reset_index(drop=True), e[keep0].reset_index(drop=True)
     w = _col(e, "clim_det", "yes", "label_1", "climate")                     # relevance weight in [0,1]
     a["w"] = w.to_numpy()
     a["fin_sent"] = (_col(e, "finbert", "positive") - _col(e, "finbert", "negative")).to_numpy()
@@ -165,6 +177,7 @@ def daily_features(arts: pd.DataFrame, enc: pd.DataFrame, auction_days: pd.Datet
     alpha = 1 - 0.5 ** (1 / half_life)  # exponentially decayed news stock (causal)
     for c in ("news_count", "news_fin_sent", "news_clim_sent"):
         out[f"{c}_stock"] = out[c].ewm(alpha=alpha, adjust=False).mean()
+    out = out.reindex(all_days)
     out.index.name = "date"
     return out
 
@@ -180,7 +193,7 @@ def main():
         enc = encode_articles(arts)
     if a.daily:
         panel = pd.read_parquet("data/processed/panel.parquet")
-        df = daily_features(arts, enc, panel.index)
+        df = daily_features(arts, enc, panel.index, coverage_start=NEWS_START)
         df.to_parquet(DAILY)
         print(f"wrote {DAILY}: {df.shape}, days with news: {(df['no_news'] == 0).mean():.3f}")
 
