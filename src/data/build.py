@@ -29,7 +29,7 @@ def load_eua(raw_dir: str | Path) -> pd.DataFrame:
     files += sorted(glob.glob(str(raw_dir / "eex/emission-spot-primary-market-auction-report-20*-data.xlsx")))
     daily = daily_eua_price(load_auctions(files))
     daily.index = daily.index.normalize()  # a few 2016 rows carry a 09:00 time stamp
-    daily = daily.groupby(level=0).last()  # guards against a duplicate day after normalising
+    daily = daily.groupby(level=0).last()  # guards against a duplicate day after normalisin
     return daily
 
 
